@@ -23,23 +23,21 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintStream;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedMap;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
-import java.util.jar.Pack200;
-import java.util.jar.Pack200.Packer;
 import java.util.zip.Adler32;
 
 import lzma.streams.LzmaOutputStream;
+
+import net.minecraftforge.gradle.util.Pack200Util;
 
 import org.gradle.api.DefaultTask;
 import org.gradle.api.file.FileCollection;
@@ -233,17 +231,7 @@ class TaskGenBinPatches extends DefaultTask {
         JarInputStream in = new JarInputStream(new ByteArrayInputStream(data));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        Packer packer = Pack200.newPacker();
-
-        SortedMap<String, String> props = packer.properties();
-        props.put(Packer.EFFORT, "9");
-        props.put(Packer.KEEP_FILE_ORDER, Packer.TRUE);
-        props.put(Packer.UNKNOWN_ATTRIBUTE, Packer.PASS);
-
-        final PrintStream err = new PrintStream(System.err);
-        System.setErr(new PrintStream(ByteStreams.nullOutputStream()));
-        packer.pack(in, out);
-        System.setErr(err);
+        Pack200Util.pack(in, out);
 
         in.close();
         out.close();
