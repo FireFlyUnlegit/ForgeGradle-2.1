@@ -1,0 +1,16 @@
+# JitPack build recipe for https://jitpack.io/#FireFlyUnlegit/ForgeGradle-2.1
+#
+# ForgeGradle 2.1 is a Gradle 7.0.2 project that still targets Java 8, so pin the
+# JDK instead of relying on JitPack's default (which changes over time).
+jdk:
+  - openjdk8
+
+before_install:
+  # The committed wrapper points at a China-friendly Gradle mirror. JitPack's build
+  # machines are outside China, so rewrite it to the official distribution CDN there.
+  - sed -i 's#mirrors.cloud.tencent.com/gradle#services.gradle.org/distributions#' gradle/wrapper/gradle-wrapper.properties
+
+install:
+  # Only what is needed to publish: compiling the tests buys nothing here and their
+  # network-dependent cases would make the release build flaky.
+  - ./gradlew --no-daemon publishToMavenLocal -x test -x javadoc
